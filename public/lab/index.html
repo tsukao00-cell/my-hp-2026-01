@@ -220,6 +220,17 @@
   .card ul li::before{ content:"—"; position:absolute; left:0; color:var(--accent); }
   .card .card-foot{ margin-top:auto; }
 
+  /* service type tag */
+  .service-tag{
+    display:inline-block; font-size:12.5px; font-weight:700; letter-spacing:.14em;
+    color:var(--accent-deep); background:var(--accent-soft);
+    border:1px solid var(--line-strong); padding:5px 14px; margin:0 0 14px;
+  }
+  .store-note{
+    font-size:14.5px; color:var(--ink-soft); max-width:40em; margin:12px 0 0;
+  }
+  .store-note strong{ color:var(--ink); }
+
   /* LAB */
   .lab-grid{ display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; }
   @media (max-width:760px){ .lab-grid{ grid-template-columns:1fr; } }
@@ -360,11 +371,13 @@
     <div class="wrap">
       <div class="chapter-head">
         <p class="chapter-no">Chapter 04 — Saturday's body LAB.</p>
+        <span class="service-tag">店舗サービス</span>
         <h2 class="chapter-title">Saturday's body LAB. aoyama</h2>
         <p class="chapter-lead">
           土曜日だけ開く、コンディショニング＆パートナーストレッチの専門店です。
           塚越が南青山の個室で、測定→ストレッチ→運動→記録の流れをそのまま店舗メニューにしました。平日は5分のセルフケア、土曜に答え合わせ——そのリズムで身体を整えます。
         </p>
+        <p class="store-note">こちらは<strong>店舗サービス</strong>です。出張サービスとは異なり、土曜日のみ営業する南青山の店舗（LAPiS青山401）へお越しいただき、店舗で受けるサービスです。</p>
       </div>
 
       <div class="lab-grid">
