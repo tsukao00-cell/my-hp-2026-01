@@ -240,6 +240,18 @@
   .lab-info dl{ margin:0; display:grid; grid-template-columns:86px 1fr; row-gap:9px; font-size:14px; }
   .lab-info dt{ font-weight:900; color:var(--ink); }
   .lab-info dd{ margin:0; color:var(--ink-soft); }
+  .menu-table tr.m-desc td{
+    font-size:13px; color:var(--ink-soft); line-height:1.8;
+    padding:0 16px 14px; border-bottom:1px solid var(--line);
+  }
+  .menu-table tr.has-desc th,.menu-table tr.has-desc td{ border-bottom:none; }
+  .menu-table tr.m-desc:last-child td{ border-bottom:none; }
+  .lab-note{ border:2px solid var(--ink); background:var(--surface); padding:20px 22px; margin-bottom:18px; }
+  .lab-note .ln-title{ font-weight:900; font-size:16px; letter-spacing:.06em; margin:0 0 8px; }
+  .lab-note .ln-title span{ color:var(--red); }
+  .lab-note p{ font-size:14px; color:var(--ink-soft); margin:0; }
+  .lab-trainer{ margin:0 0 14px; font-size:14px; line-height:1.85; color:var(--ink-soft); }
+  .lab-trainer .lt-name{ font-weight:900; color:var(--ink); font-size:15px; }
   .lab-grid .btn{ width:100%; }
   @media (max-width:520px){
     .menu-table th,.menu-table td{ padding:13px 10px; }
@@ -397,23 +409,37 @@
         <div>
           <table class="menu-table" aria-label="LABのメニューと料金">
             <tbody>
-              <tr>
+              <tr class="has-desc">
                 <th class="m-name">CHECK<span class="m-note">初回の方</span></th>
                 <td class="m-time">90分</td>
                 <td class="m-price">¥6,600</td>
               </tr>
-              <tr>
+              <tr class="m-desc">
+                <td colspan="3">施術40分＋測定・記録・処方50分。姿勢・可動域・主観スコアと体組成を測り、LAB NOTEに記録。平日5分のセルフケア処方を持ち帰れます（初回限定価格）</td>
+              </tr>
+              <tr class="has-desc">
                 <th class="m-name">SESSION<span class="m-note">看板メニュー</span></th>
                 <td class="m-time">90分</td>
                 <td class="m-price">¥16,500</td>
               </tr>
-              <tr>
+              <tr class="m-desc">
+                <td colspan="3">施術65分＋測定・記録・処方25分。測る→伸ばす→動かす→記録するの全部入り。前回の記録と比べて変化を確認します</td>
+              </tr>
+              <tr class="has-desc">
                 <th class="m-name">TUNE<span class="m-note">CHECKを受けた方の継続メンテナンス</span></th>
                 <td class="m-time">45分</td>
                 <td class="m-price">¥8,800</td>
               </tr>
+              <tr class="m-desc">
+                <td colspan="3">CHECKを受けた方専用の45分の点検。前回からの変化を測り、ずれたところを整えます</td>
+              </tr>
             </tbody>
           </table>
+
+          <div class="lab-note">
+            <p class="ln-title">測定 <span>→</span> 記録</p>
+            <p>毎回、姿勢・関節の可動域・主観スコア・体組成を測定し、専用シート『LAB NOTE』に記録します。前回と比べることで、身体の変化と次にやるべきことが分かります。その記録をもとに、平日5分のセルフケアを処方します。</p>
+          </div>
 
           <div class="lab-info">
             <dl>
@@ -423,6 +449,12 @@
               <dt>予約</dt><dd>Squareの予約ページから（前日まで受付）</dd>
             </dl>
           </div>
+
+          <p class="lab-trainer">
+            <span class="lt-name">担当：塚越貴男（パーソナルトレーナー歴20年以上）</span><br />
+            解剖学・運動生理学に基づくコンディショニング<br />
+            JATI-ATI／整体＆セラピースペシャリスト／上級救急救命講習修了
+          </p>
 
           <a class="btn" href="https://book.squareup.com/appointments/4uj3g3wr2exygm/location/LV169T1K9EXY6" target="_blank" rel="noopener">LABを予約する（Square）</a>
         </div>
