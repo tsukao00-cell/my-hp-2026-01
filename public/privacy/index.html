@@ -240,6 +240,18 @@
   .lab-info dl{ margin:0; display:grid; grid-template-columns:86px 1fr; row-gap:9px; font-size:14px; }
   .lab-info dt{ font-weight:900; color:var(--ink); }
   .lab-info dd{ margin:0; color:var(--ink-soft); }
+  .menu-table tr.m-desc td{
+    font-size:13px; color:var(--ink-soft); line-height:1.8;
+    padding:0 16px 14px; border-bottom:1px solid var(--line);
+  }
+  .menu-table tr.has-desc th,.menu-table tr.has-desc td{ border-bottom:none; }
+  .menu-table tr.m-desc:last-child td{ border-bottom:none; }
+  .lab-note{ border:2px solid var(--ink); background:var(--surface); padding:20px 22px; margin-bottom:18px; }
+  .lab-note .ln-title{ font-weight:900; font-size:16px; letter-spacing:.06em; margin:0 0 8px; }
+  .lab-note .ln-title span{ color:var(--red); }
+  .lab-note p{ font-size:14px; color:var(--ink-soft); margin:0; }
+  .lab-trainer{ margin:0 0 14px; font-size:14px; line-height:1.85; color:var(--ink-soft); }
+  .lab-trainer .lt-name{ font-weight:900; color:var(--ink); font-size:15px; }
   .lab-grid .btn{ width:100%; }
   @media (max-width:520px){
     .menu-table th,.menu-table td{ padding:13px 10px; }
