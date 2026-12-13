@@ -35,10 +35,10 @@
     --surface:#FFFDF7;
     --ink:#16130E;
     --ink-soft:#45413A;
-    --ink-faint:#7C766A;
+    --ink-faint:#6B6558;
     --line:#DED5C2;
     --line-strong:#16130E;
-    --red:#E60012;
+    --red:#B8000E; --red-cta:#E60012;
     --red-deep:#B8000E;
     --red-soft:#FBEAE8;
     color-scheme: light;
@@ -98,8 +98,8 @@
   .btn{
     display:inline-flex; align-items:center; justify-content:space-between; gap:14px;
     text-decoration:none; font-weight:700; font-size:15px; letter-spacing:.05em;
-    padding:14px 22px; border:2px solid var(--red);
-    background:var(--red); color:#fff; min-height:52px;
+    padding:14px 22px; border:2px solid var(--red-cta);
+    background:var(--red-cta); color:#fff; min-height:52px;
   }
   .btn::after{ content:"→"; font-weight:900; font-size:17px; line-height:1; flex:none; }
   .btn.ghost{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
@@ -149,7 +149,7 @@
     font-size:13px; font-weight:700; letter-spacing:.26em; text-transform:uppercase;
     padding:8px 18px; margin:0 0 20px;
   }
-  h2.chapter-title{
+  h1.chapter-title{
     font-weight:900;
     font-size:clamp(30px,5.4vw,46px); letter-spacing:.05em; line-height:1.35; margin:0;
   }
@@ -396,8 +396,8 @@
 <section class="chapter" id="lecturer">
     <div class="wrap">
       <div class="chapter-head">
-        <p class="chapter-band">Chapter 03</p>
-        <h2 class="chapter-title">講師・技術開発</h2>
+        <p class="chapter-band">Chapter 01</p>
+        <h1 class="chapter-title">講師・技術開発</h1>
         <p class="chapter-sub">Lecturer</p>
         <p class="chapter-lead">
           現場で培った技術を、伝える仕事もしています。エステティシャン・セラピスト向けの技術講習や、企業向けの技術開発・講師を承っています。
