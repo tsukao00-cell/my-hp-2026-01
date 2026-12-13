@@ -35,10 +35,10 @@
     --surface:#FFFDF7;
     --ink:#16130E;
     --ink-soft:#45413A;
-    --ink-faint:#7C766A;
+    --ink-faint:#6B6558;
     --line:#DED5C2;
     --line-strong:#16130E;
-    --red:#E60012;
+    --red:#B8000E; --red-cta:#E60012;
     --red-deep:#B8000E;
     --red-soft:#FBEAE8;
     color-scheme: light;
@@ -98,8 +98,8 @@
   .btn{
     display:inline-flex; align-items:center; justify-content:space-between; gap:14px;
     text-decoration:none; font-weight:700; font-size:15px; letter-spacing:.05em;
-    padding:14px 22px; border:2px solid var(--red);
-    background:var(--red); color:#fff; min-height:52px;
+    padding:14px 22px; border:2px solid var(--red-cta);
+    background:var(--red-cta); color:#fff; min-height:52px;
   }
   .btn::after{ content:"→"; font-weight:900; font-size:17px; line-height:1; flex:none; }
   .btn.ghost{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
@@ -149,7 +149,7 @@
     font-size:13px; font-weight:700; letter-spacing:.26em; text-transform:uppercase;
     padding:8px 18px; margin:0 0 20px;
   }
-  h2.chapter-title{
+  h1.chapter-title{
     font-weight:900;
     font-size:clamp(30px,5.4vw,46px); letter-spacing:.05em; line-height:1.35; margin:0;
   }
@@ -396,25 +396,25 @@
 <section class="chapter" id="contact">
     <div class="wrap">
       <div class="chapter-head">
-        <p class="chapter-band">Chapter 07</p>
-        <h2 class="chapter-title">お問い合わせ</h2>
+        <p class="chapter-band">Chapter 01</p>
+        <h1 class="chapter-title">お問い合わせ</h1>
         <p class="chapter-sub">Contact</p>
         <p class="chapter-lead">
-          出張サービスのお申し込み、講師・技術開発のご相談は、下記のお問い合わせフォームからどうぞ。
+          出張サービスのお申し込み、講師・技術開発のご相談は、下記のお問い合わせフォームからどうぞ。対応エリアは東京・神奈川・千葉・埼玉を中心に、全国対応（交通費実費）です。
         </p>
       </div>
 
       <div class="contact-box">
-        <p style="margin:0;">お問い合わせは、下記のフォームからお願いいたします。</p>
+        <p style="margin:0;">土曜のLABのご予約は、こちらからどうぞ。</p>
         <div class="contact-btns">
-          <a class="btn" href="#contact-form">お問い合わせフォームへ</a>
+          
           <a class="btn ghost" href="https://book.squareup.com/appointments/4uj3g3wr2exygm/location/LV169T1K9EXY6" target="_blank" rel="noopener">土曜のLABを予約する</a>
         </div>
       </div>
 
       <div class="form-box" id="contact-form">
         <h3>お問い合わせフォーム</h3>
-        <p class="form-lead">下記のフォームからもお問い合わせいただけます。送信内容はメールで届きます。</p>
+        <p class="form-lead">下記のフォームからお問い合わせください。送信内容はメールで届きます。2営業日以内を目安に返信いたします。</p>
 
         <div class="form-error" id="formError" role="alert">
           <span id="formErrorText"></span>
