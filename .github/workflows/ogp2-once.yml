@@ -1,0 +1,99 @@
+name: ogp2-once
+"on":
+  push:
+    branches: [main]
+    paths: [".github/workflows/ogp2-once.yml"]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          from PIL import Image
+
+          src = Path('public/assets/IMG_1356.webp')
+          with Image.open(src) as im:
+              im = im.convert('RGB')
+              assert im.size == (1200, 1600), im.size
+              top = (im.height - 630) // 2
+              og = im.crop((0, top, 1200, top + 630))
+              og.save('public/assets/IMG_1356-og.webp', 'WEBP', quality=82, method=6)
+          print('IMG_1356-og.webp', og.size, Path('public/assets/IMG_1356-og.webp').stat().st_size)
+          sizes = {}
+          for name in ['profile.webp', 'bed.webp']:
+              with Image.open(Path('public/assets', name)) as im:
+                  sizes[name] = im.size
+              print(name, sizes[name])
+
+          def set_meta(s, attr, key, value):
+              pat = re.compile(r'<meta ' + attr + r'="' + re.escape(key) + r'" content="[^"]*">')
+              tag = '<meta ' + attr + '="' + key + '" content="' + value + '">'
+              if pat.search(s):
+                  return pat.sub(lambda m: tag, s, count=1)
+              assert '</head>' in s
+              return s.replace('</head>', '  ' + tag + '\n</head>', 1)
+
+          def og_block(s, name, alt):
+              w, h = (1200, 630) if name == 'IMG_1356-og.webp' else sizes[name]
+              url = 'https://www.t-conditioning-d.com/assets/' + name
+              s = set_meta(s, 'property', 'og:image', url)
+              s = set_meta(s, 'property', 'og:image:width', str(w))
+              s = set_meta(s, 'property', 'og:image:height', str(h))
+              s = set_meta(s, 'property', 'og:image:alt', alt)
+              s = set_meta(s, 'name', 'twitter:card', 'summary_large_image')
+              s = set_meta(s, 'name', 'twitter:image', url)
+              return s
+
+          articles = [
+              ('public/blog/stretch-vs-personal-training/index.html', 'bed.webp', '施術ベッドのあるストレッチスペース'),
+              ('public/blog/restart-exercise/index.html', 'IMG_1356-og.webp', 'トレーニングスペース（TRXとフォームローラーのある室内）'),
+              ('public/blog/morning-heaviness/index.html', 'morning-bedside.webp', '朝、ベッドの端に座る人'),
+          ]
+          sizes['morning-bedside.webp'] = (1248, 832)
+          for path_str, name, alt in articles:
+              p = Path(path_str)
+              s = p.read_text(encoding='utf-8')
+              s = og_block(s, name, alt)
+              assert 'article p a{ color:var(--red-cta);' in s, path_str
+              s = s.replace('article p a{ color:var(--red-cta);', 'article p a{ color:var(--red, #B8000E);', 1)
+              if 'stretch-vs' in path_str and 'jobTitle' not in s:
+                  assert s.count('"name": "塚越貴男",') == 1
+                  s = s.replace('"name": "塚越貴男",', '"name": "塚越貴男",\n    "jobTitle": "コンディショニングデザイナー",', 1)
+              assert 'og:image:alt' in s and 'jobTitle' in s
+              p.write_text(s, encoding='utf-8')
+              print(path_str, 'og', name)
+          restart = Path('public/blog/restart-exercise/index.html').read_text(encoding='utf-8')
+          assert '"jobTitle": "コンディショニングデザイナー"' in restart
+          assert 'src="/assets/IMG_1356.webp"' in restart and 'IMG_1356-og.webp' in restart
+          print('restart jobTitle and body image confirmed')
+
+          pages = [
+              ('index.html', 'profile.webp', '塚越貴男の横顔（白黒ポートレート）'),
+              ('public/blog/index.html', 'profile.webp', '塚越貴男の横顔（白黒ポートレート）'),
+              ('public/lab/index.html', 'bed.webp', '施術ベッドのある室内スペース'),
+              ('public/services/index.html', 'profile.webp', '塚越貴男の横顔（白黒ポートレート）'),
+              ('public/lecturer/index.html', 'profile.webp', '塚越貴男の横顔（白黒ポートレート）'),
+              ('public/contact/index.html', 'profile.webp', '塚越貴男の横顔（白黒ポートレート）'),
+              ('public/privacy/index.html', 'profile.webp', '塚越貴男の横顔（白黒ポートレート）'),
+          ]
+          for path_str, name, alt in pages:
+              p = Path(path_str)
+              assert p.exists(), path_str
+              s = og_block(p.read_text(encoding='utf-8'), name, alt)
+              assert 'summary_large_image' in s and ('/assets/' + name) in s
+              p.write_text(s, encoding='utf-8')
+              print(path_str, 'og', name)
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html public/assets/IMG_1356-og.webp public/blog public/lab/index.html public/services/index.html public/lecturer/index.html public/contact/index.html public/privacy/index.html
+          git rm .github/workflows/ogp2-once.yml
+          git commit -m "OGP画像と記事リンク色を整える"
+          git push
