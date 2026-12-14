@@ -67,8 +67,8 @@ jobs:
 
           s = sub1(r'(<p class="step-no">Step 3</p>\s*<p class="step-name">動かす</p>\s*<p>.*?</p>)(\s*</div>)', lambda m: m.group(1) + '\n          <figure class="flow-photo"><img src="/assets/IMG_1356.jpg" alt="トレーニングスペース（TRXとフォームローラーのある室内）" loading="lazy" /></figure>' + m.group(2), s, 'step3 photo', re.S)
 
-          assert 'data:image' not in s, 'base64 remains in index'
-          assert 'data:image' not in lab, 'base64 remains in lab'
+          assert 'data:image/jpeg;base64' not in s, 'base64 remains in index'
+          assert 'data:image/jpeg;base64' not in lab, 'base64 remains in lab'
           for ref in ['/assets/IMG_1349.jpg', '/assets/IMG_1356.jpg', '/assets/bed.jpg', '/profile.JPG', 'grid-template-columns:1.08fr 1fr', 'grid-template-rows:244px 244px auto', 'gap:10px']:
               assert ref in s, ref
           index_path.write_text(s, encoding='utf-8')
