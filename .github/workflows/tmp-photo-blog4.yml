@@ -135,7 +135,7 @@ jobs:
           # --- 5. list + ItemList + sitemap ---
           h = rd('public/blog/index.html')
           if 'minami-aoyama-stretch' not in h.split('application/ld+json')[0]:
-              card = f'''<article class="article-card"><a href="/blog/minami-aoyama-stretch/"><img src="/assets/IMG_1349.webp" alt="体組成計InBody" width="{W}" height="{H}" loading="lazy"><p class="article-date">2026.12.14</p><h2>{TITLE}</h2><p>{META}</p></a></article>\n'''
+              card = f'''<article class="article-card"><a href="/blog/minami-aoyama-stretch/"><img src="/assets/IMG_1349.webp" alt="体組成計InBody" width="{W}" height="{H}" loading="lazy"><p class="article-date">2026.12.14</p><h2>{TITLE}</h2><p>{META}</p></a></li>\n'''
               h, n = re.subn(r'(<article class="article-card">)', lambda m: card+m.group(1), h, count=1)
               print('card added', n); assert n==1
           m = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
