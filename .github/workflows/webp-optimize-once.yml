@@ -1,0 +1,67 @@
+name: webp-optimize-once
+"on":
+  push:
+    branches: [main]
+    paths: [".github/workflows/webp-optimize-once.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Convert and replace
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+
+          src = Path('public/assets/IMG_1356.jpg')
+          im = ImageOps.exif_transpose(Image.open(src)).convert('RGB')
+          print('IMG_1356 original:', im.size)
+          if im.width > 1200:
+              im = im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS)
+          out = Path('public/assets/IMG_1356.webp')
+          im.save(out, 'WEBP', quality=82, method=6)
+          print('IMG_1356.webp:', im.size, out.stat().st_size, 'bytes')
+
+          def swap(s, old, new, minimum=1):
+              n = s.count(old)
+              assert n >= minimum, (old, n)
+              return s.replace(old, new)
+
+          index_path = Path('index.html')
+          s = index_path.read_text(encoding='utf-8')
+          s = swap(s, '/profile.JPG', '/assets/profile.webp', 2)
+          s = swap(s, '/assets/IMG_1349.jpg', '/assets/IMG_1349.webp')
+          s = swap(s, '/assets/bed.jpg', '/assets/bed.webp')
+          s = swap(s, '/assets/IMG_1356.jpg', '/assets/IMG_1356.webp')
+          s = swap(s, 'object-position:58% 6%', 'object-position:58% 12%')
+          s = swap(s, '.flow-photo img{ display:block; width:100%;', '.flow-photo img{ display:block; width:100%; max-width:100%;')
+          for old in ['/profile.JPG', 'IMG_1349.jpg', '/assets/bed.jpg', 'IMG_1356.jpg']:
+              assert old not in s, old
+          index_path.write_text(s, encoding='utf-8')
+
+          lab_path = Path('public/lab/index.html')
+          lab = lab_path.read_text(encoding='utf-8')
+          lab = swap(lab, '/assets/bed.jpg', '/assets/bed.webp')
+          assert '/assets/bed.jpg' not in lab
+          lab_path.write_text(lab, encoding='utf-8')
+
+          total = 0
+          for name in ['profile.webp', 'IMG_1349.webp', 'bed.webp', 'IMG_1356.webp']:
+              size = Path('public/assets', name).stat().st_size
+              total += size
+              print(name, size)
+          print('TOTAL_WEBP_BYTES', total)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html public/lab/index.html public/assets/IMG_1356.webp
+          git rm .github/workflows/webp-optimize-once.yml public/assets/IMG_1349.jpg public/assets/IMG_1356.jpg public/assets/bed.jpg
+          git commit -m "画像をWebPに差し替え、人物の表示位置とStep3画像CSSを微調整"
+          git push
