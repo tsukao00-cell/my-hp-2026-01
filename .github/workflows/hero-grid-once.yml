@@ -47,10 +47,10 @@ jobs:
           s = sub1(r'\.hero-photo\{ border-left:none; border-top:3px solid var\(--ink\); \}', lambda m: '.hero-photo{ border-left:none; border-top:3px solid var(--ink); grid-template-columns:1fr; grid-template-rows:420px 240px 240px auto; } .hero-cell-main{ grid-row:auto; } .hero-cell-main img{ object-position:58% 4%; }', s, 'mobile hero css')
           s = sub1(r'\.hero-photo img\{ aspect-ratio:auto; height:auto; \}', lambda m: '', s, 'mobile hero img css')
 
-          flow_css = '''.flow-step p{ font-size:14px; line-height:1.9; color:var(--ink-soft); }
+          flow_css = '''.flow-step p{ font-size:14px; color:var(--ink-soft); margin:0; line-height:1.85; }
             .flow-photo{ margin-top:18px; border:2px solid var(--ink); overflow:hidden; }
             .flow-photo img{ display:block; width:100%; height:220px; object-fit:cover; object-position:50% 38%; filter:grayscale(1) contrast(1.04); }'''
-          s = sub1(r'\.flow-step p\{ font-size:14px; line-height:1\.9; color:var\(--ink-soft\); \}', lambda m: flow_css, s, 'flow css')
+          s = sub1(r'\.flow-step p\{ font-size:14px; color:var\(--ink-soft\); margin:0; line-height:1\.85; \}', lambda m: flow_css, s, 'flow css')
 
           def hero_markup(m):
               alt, caption = m.group(1), m.group(2)
@@ -65,7 +65,7 @@ jobs:
           s, n = re.subn(r'<img src="data:image/jpeg;base64,[^"]+" alt="([^"]*)"[^>]*/>', lambda m: '<img src="/profile.JPG" alt="' + m.group(1) + '" loading="lazy" />', s)
           assert n >= 1, 'profile image not found'
 
-          s = sub1(r'(<div class="flow-step"><div class="no">STEP 3.*?</div><h3>動かす</h3><p>.*?</p>)(</div>)', lambda m: m.group(1) + '\n          <figure class="flow-photo"><img src="/assets/IMG_1356.jpg" alt="トレーニングスペース（TRXとフォームローラーのある室内）" loading="lazy" /></figure>' + m.group(2), s, 'step3 photo', re.S)
+          s = sub1(r'(<p class="step-no">Step 3</p>\s*<p class="step-name">動かす</p>\s*<p>.*?</p>)(\s*</div>)', lambda m: m.group(1) + '\n          <figure class="flow-photo"><img src="/assets/IMG_1356.jpg" alt="トレーニングスペース（TRXとフォームローラーのある室内）" loading="lazy" /></figure>' + m.group(2), s, 'step3 photo', re.S)
 
           assert 'data:image' not in s, 'base64 remains in index'
           assert 'data:image' not in lab, 'base64 remains in lab'
