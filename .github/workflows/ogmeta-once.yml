@@ -1,0 +1,87 @@
+name: ogmeta-once
+"on":
+  push:
+    branches: [main]
+    paths: [".github/workflows/ogmeta-once.yml"]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          from PIL import Image
+
+          sizes = {}
+          for name in ['bed.webp', 'IMG_1356.webp', 'morning-bedside.webp']:
+              with Image.open(Path('public/assets', name)) as im:
+                  sizes[name] = im.size
+              print(name, sizes[name])
+          assert sizes['morning-bedside.webp'] == (1248, 832)
+
+          def set_meta(s, attr, key, value):
+              pat = re.compile(r'<meta ' + attr + r'="' + re.escape(key) + r'" content="[^"]*">')
+              tag = '<meta ' + attr + '="' + key + '" content="' + value + '">'
+              if pat.search(s):
+                  return pat.sub(lambda m: tag, s, count=1)
+              assert '</head>' in s
+              return s.replace('</head>', '  ' + tag + '\n</head>', 1)
+
+          def add_dims(s):
+              def repl(m):
+                  tag, name = m.group(0), m.group(1)
+                  if ' width=' in tag:
+                      return tag
+                  w, h = sizes[name]
+                  return tag.replace('>', ' width="%d" height="%d">' % (w, h), 1) if tag.endswith('>') and not tag.endswith('/>') else tag[:-2] + ' width="%d" height="%d" />' % (w, h)
+              return re.sub(r'<img[^>]*src="/assets/(bed\.webp|IMG_1356\.webp|morning-bedside\.webp)"[^>]*>', repl, s)
+
+          articles = [
+              ('public/blog/stretch-vs-personal-training/index.html', 'bed.webp', '施術ベッドのあるストレッチスペース'),
+              ('public/blog/restart-exercise/index.html', 'IMG_1356.webp', 'トレーニングスペース（TRXとフォームローラーのある室内）'),
+              ('public/blog/morning-heaviness/index.html', 'morning-bedside.webp', '朝、ベッドの端に座る人'),
+          ]
+          for path_str, name, caption in articles:
+              p = Path(path_str)
+              s = p.read_text(encoding='utf-8')
+              w, h = sizes[name]
+              abs_url = 'https://www.t-conditioning-d.com/assets/' + name
+              s = set_meta(s, 'property', 'og:image', abs_url)
+              s = set_meta(s, 'property', 'og:image:width', str(w))
+              s = set_meta(s, 'property', 'og:image:height', str(h))
+              s = set_meta(s, 'name', 'twitter:card', 'summary_large_image')
+              s = set_meta(s, 'name', 'twitter:image', abs_url)
+              m = re.search(r'(<script type="application/ld\+json">\s*)(\{.*?\})(\s*</script>)', s, re.S)
+              assert m, path_str
+              ld = json.loads(m.group(2))
+              assert ld.get('@type') == 'BlogPosting', ld.get('@type')
+              ld['image'] = {'@type': 'ImageObject', 'url': abs_url, 'width': w, 'height': h, 'caption': caption}
+              if 'restart-exercise' in path_str:
+                  assert ld['author'].get('jobTitle') == 'コンディショニングデザイナー', ld['author']
+                  print('restart jobTitle confirmed:', ld['author']['jobTitle'])
+              s = s[:m.start()] + m.group(1) + json.dumps(ld, ensure_ascii=False, indent=2) + m.group(3) + s[m.end():]
+              s = add_dims(s)
+              for text in ['og:image:width', 'summary_large_image', 'ImageObject', 'width="%d"' % w]:
+                  assert text in s, (path_str, text)
+              p.write_text(s, encoding='utf-8')
+              print(path_str, name, w, h)
+
+          ip = Path('public/blog/index.html')
+          t = add_dims(ip.read_text(encoding='utf-8'))
+          assert t.count('class="article-thumb"') == 3
+          assert len(re.findall(r'class="article-thumb"[^>]*width="\d+" height="\d+"', t)) == 3
+          ip.write_text(t, encoding='utf-8')
+          print('list card dims added')
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/blog/stretch-vs-personal-training/index.html public/blog/restart-exercise/index.html public/blog/morning-heaviness/index.html public/blog/index.html
+          git rm .github/workflows/ogmeta-once.yml
+          git commit -m "ブログ3記事のog:imageと画像メタを整える"
+          git push
