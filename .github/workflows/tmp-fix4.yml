@@ -17,7 +17,7 @@ jobs:
           def wr(p,s):
               with open(p,'w',encoding='utf-8') as f: f.write(s)
           m=rd('public/blog/morning-heaviness/index.html')
-          cta=re.search(r'<section class="cta">.*?</section>',m,re.S).group(0)
+          cta=re.search(r'<div class="cta">.*?</div>\s*</div>',m,re.S).group(0)
           p='public/blog/minami-aoyama-stretch/index.html'; h=rd(p)
           if 'class="cta"' not in h:
               h=h.replace('</article>',cta+'\n</article>',1); wr(p,h); print('cta added')
