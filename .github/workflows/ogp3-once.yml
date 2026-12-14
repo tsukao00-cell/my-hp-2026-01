@@ -1,0 +1,79 @@
+name: ogp3-once
+"on":
+  push:
+    branches: [main]
+    paths: [".github/workflows/ogp3-once.yml"]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          from PIL import Image
+
+          with Image.open('public/assets/profile.webp') as im:
+              im = im.convert('RGB')
+              assert im.size == (896, 1200), im.size
+              crop_h = round(im.width * 630 / 1200)
+              og = im.crop((0, 0, im.width, crop_h)).resize((1200, 630), Image.LANCZOS)
+              og.save('public/assets/profile-og.webp', 'WEBP', quality=82, method=6)
+          print('profile-og.webp', og.size, Path('public/assets/profile-og.webp').stat().st_size)
+
+          def set_meta(s, attr, key, value):
+              pat = re.compile(r'<meta ' + attr + r'="' + re.escape(key) + r'" content="[^"]*">')
+              tag = '<meta ' + attr + '="' + key + '" content="' + value + '">'
+              if pat.search(s):
+                  return pat.sub(lambda m: tag, s, count=1)
+              return s.replace('</head>', '  ' + tag + '\n</head>', 1)
+
+          profile_pages = ['index.html', 'public/services/index.html', 'public/lecturer/index.html', 'public/contact/index.html', 'public/privacy/index.html', 'public/blog/index.html']
+          for path_str in profile_pages:
+              p = Path(path_str)
+              s = p.read_text(encoding='utf-8')
+              url = 'https://www.t-conditioning-d.com/assets/profile-og.webp'
+              s = set_meta(s, 'property', 'og:image', url)
+              s = set_meta(s, 'property', 'og:image:width', '1200')
+              s = set_meta(s, 'property', 'og:image:height', '630')
+              s = set_meta(s, 'name', 'twitter:image', url)
+              p.write_text(s, encoding='utf-8')
+              print(path_str, 'profile-og')
+
+          card_pat = re.compile(r'[ \t]*<meta name="twitter:card" content="[^"]*">\n?')
+          changed = []
+          for p in [Path('index.html')] + sorted(Path('public').rglob('*.html')):
+              s = p.read_text(encoding='utf-8')
+              cards = card_pat.findall(s)
+              if not cards:
+                  continue
+              assert any('summary_large_image' in c for c in cards), (str(p), cards)
+              seen = False
+              def repl(m):
+                  global seen
+                  if 'summary_large_image' in m.group(0) and not seen:
+                      seen = True
+                      return m.group(0)
+                  return ''
+              s2 = card_pat.sub(repl, s)
+              assert len(card_pat.findall(s2)) == 1, str(p)
+              if s2 != s:
+                  p.write_text(s2, encoding='utf-8')
+                  changed.append(str(p))
+              print(p, 'twitter:card count', len(card_pat.findall(s2)))
+          print('deduped:', changed)
+          lab = Path('public/lab/index.html').read_text(encoding='utf-8')
+          assert 'https://www.t-conditioning-d.com/assets/bed.webp' in lab
+          assert 'profile-og' not in lab
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git rm .github/workflows/ogp3-once.yml
+          git commit -m "twitter:cardの重複を削除しprofile用OG画像に差し替え"
+          git push
