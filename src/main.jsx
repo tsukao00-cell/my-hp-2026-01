@@ -757,7 +757,8 @@ const MainContent = () => {
 
       {/* フッター */}
       <footer className="py-24 border-t border-stone-100 dark:border-stone-900 text-center">
-        <p className="text-3xl font-black mb-4 uppercase text-stone-900 dark:text-white">C&D.</p>
+        <p className="text-3xl font-black mb-4 uppercase text-stone-900 dark:text-white">C&D.</p>         <p className="mb-6"><a href="/blog/" className="text-sm font-bold text-stone-600 dark:text-stone-300 hover:text-[#E60012]">ブログ</a></p>
+        
         <p className="text-[10px] text-stone-400 uppercase tracking-widest">
           © {new Date().getFullYear()} Takao Tsukakoshi / Conditioning Design.
         </p>
