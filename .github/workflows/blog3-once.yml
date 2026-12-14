@@ -103,7 +103,7 @@ jobs:
                   '          <h2>' + new_title + '</h2>\n'
                   '          <p>' + new_desc + '</p>\n'
                   '          <span class="read-more">記事を読む</span>\n        </a>\n      </li>\n      ')
-          t = swap(t, '<li class="article-card">', card + '<li class="article-card">')
+          t = t.replace('<li class="article-card">', card + '<li class="article-card">', 1)
           assert t.count('<li class="article-card">') == 3
           assert t.count('class="article-thumb"') == 3, t.count('class="article-thumb"')
           index_path.write_text(t, encoding='utf-8')
