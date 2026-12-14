@@ -1,0 +1,27 @@
+name: tmp-blogimg
+on: push
+permissions:
+  contents: write
+jobs:
+  run:
+    if: contains(github.event.head_commit.message, 'tmp-blogimg')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          python3 - <<'PY'
+          import glob
+          css='<style>article figure img{width:100%!important;max-width:60%!important;height:auto!important;max-height:420px!important;object-fit:cover!important;display:block;margin:0 auto!important}article figure{text-align:center}@media(max-width:760px){article figure img{max-width:80%!important;max-height:320px!important}}</style>'
+          for p in glob.glob('public/blog/*/index.html'):
+              h=open(p,encoding='utf-8').read()
+              if 'max-width:60%!important' not in h:
+                  h=h.replace('</head>',css+'\n</head>',1)
+                  open(p,'w',encoding='utf-8').write(h); print('updated',p)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/tmp-blogimg.yml
+          git add -A
+          git commit -m "ブログ本文画像を小さく"
+          git push
