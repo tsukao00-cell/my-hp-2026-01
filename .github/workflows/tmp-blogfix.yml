@@ -1,0 +1,56 @@
+name: tmp-blogfix
+on: push
+permissions:
+  contents: write
+jobs:
+  run:
+    if: contains(github.event.head_commit.message, 'tmp-blogfix')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          python3 - <<'PY'
+          import re,json,glob
+          def rd(p):
+              with open(p,encoding='utf-8') as f: return f.read()
+          def wr(p,s):
+              with open(p,'w',encoding='utf-8') as f: f.write(s)
+          p='public/blog/index.html'; h=rd(p)
+          h=h.replace('<img src="/assets/IMG_1349.webp"','<img class="article-thumb" src="/assets/IMG_1349.webp"',1)
+          h=h.replace('<time>2026.12.14</time>','<time datetime="2026-12-14">2026.12.14</time>')
+          h=re.sub(r'<title>[^<]*</title>','<title>ブログ | 南青山・青山一丁目のコンディショニング</title>',h,count=1)
+          h=re.sub(r'(<meta property="og:title" content=")[^"]*(")',r'\g<1>ブログ | 南青山・青山一丁目のコンディショニング\g<2>',h)
+          h=re.sub(r'(<meta name="twitter:title" content=")[^"]*(")',r'\g<1>ブログ | 南青山・青山一丁目のコンディショニング\g<2>',h)
+          m=re.search(r'<script type="application/ld\+json">(.*?)</script>',h,re.S)
+          if m:
+              d=json.loads(m.group(1))
+              def setnoi(o):
+                  if isinstance(o,dict):
+                      if 'numberOfItems' in o or o.get('@type')=='ItemList': o['numberOfItems']=4
+                      for v in o.values(): setnoi(v)
+                  elif isinstance(o,list):
+                      for v in o: setnoi(v)
+              setnoi(d)
+              h=h[:m.start(1)]+json.dumps(d,ensure_ascii=False)+h[m.end(1):]
+          wr(p,h); print('list done')
+          p='public/blog/minami-aoyama-stretch/index.html'; h=rd(p)
+          h=h.replace('<figure><img src="/assets/IMG_1349.webp"','<figure class="article-figure"><img src="/assets/IMG_1349.webp"',1)
+          m=re.search(r'<script type="application/ld\+json">(.*?)</script>',h,re.S)
+          d=json.loads(m.group(1))
+          d['mainEntityOfPage']={"@type":"WebPage","@id":"https://www.t-conditioning-d.com/blog/minami-aoyama-stretch/"}
+          h=h[:m.start(1)]+json.dumps(d,ensure_ascii=False)+h[m.end(1):]
+          assert 'max-width:min(420px,85vw)' in h
+          wr(p,h); print('article4 done')
+          for p in glob.glob('public/blog/*/index.html'):
+              h=rd(p); orig=h
+              h=h.replace('6,600円（通常9,900円）','6,600円（税込、通常9,900円）')
+              h=re.sub(r'(\d[\d,]*円)（通常',r'\1（税込、通常',h)
+              if h!=orig: wr(p,h); print('tax fixed',p)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/tmp-blogfix.yml
+          git add -A
+          git commit -m "ブログのクラス漏れと不整合を修正"
+          git push
