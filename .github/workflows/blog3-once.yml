@@ -1,0 +1,125 @@
+name: blog3-once
+"on":
+  push:
+    branches: [main]
+    paths: [".github/workflows/blog3-once.yml"]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish morning heaviness article
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          def swap(s, old, new):
+              assert s.count(old) == 1, old[:80]
+              return s.replace(old, new)
+
+          restart_path = Path('public/blog/restart-exercise/index.html')
+          s = restart_path.read_text(encoding='utf-8')
+          assert 'jobTitle' not in s
+          s = swap(s, '"name": "塚越貴男",', '"name": "塚越貴男",\n    "jobTitle": "コンディショニングデザイナー",')
+          restart_path.write_text(s, encoding='utf-8')
+
+          old_title = '久しぶりに運動を再開するなら、何から始める？最初の2週間の進め方'
+          old_desc = '久しぶりに運動を再開するときは、昔できていた量から始めないことが大切です。最初の2週間は、続けられる量を見つける期間。歩くこと、短い自重運動、翌日の身体の反応を記録する進め方を、南青山の土曜限定コンディショニング店が整理します。'
+          new_title = '朝、身体が重い。寝ても回復しないとき、まず見直す3つのこと'
+          new_desc = '朝起きても身体が重い、寝ても回復しない。そんなときは、睡眠時間だけでなく「休養感」と前日の過ごし方、身体の硬さを分けて見ることが大切です。1週間の記録で当たりをつける方法を、南青山の土曜限定コンディショニング店が整理します。'
+          body = '''      <p>朝、目が覚めても身体が重い。寝たはずなのに、回復した感じがしない。布団の中で「今日もか」と思うところから1日が始まる人は、少なくないと思います。</p>
+                <p>こういうとき、まず疑うのは睡眠時間です。ただ、時間だけを見ても整理がつかないことがあります。7時間寝ても重い日もあれば、6時間でも意外と動ける日もある。朝の重さは、睡眠だけの問題とは限らないからです。</p>
+                <p>見直すときは、3つに分けて考えてみてください。</p>
+                <figure class="article-figure"><img src="/assets/bed.webp" alt="施術ベッドのある室内スペース" loading="eager"></figure>
+                <h2>1つ目：睡眠時間と「休養感」は分けて見る</h2>
+                <p>厚生労働省の「健康づくりのための睡眠ガイド2023」では、成人について「適正な睡眠時間には個人差があるが、6時間以上を目安として必要な睡眠時間を確保する」とされています。おおよそ6〜8時間が適正な範囲とされ、必要な長さは人によって違います。</p>
+                <p>もう1つ、このガイドが大切にしているのが「睡眠休養感」です。寝て休まったという感覚のことです。時間は足りているのに休養感がない場合は、食生活や運動などの生活習慣、寝室の環境を見直すことが勧められています。</p>
+                <p>つまり、朝の重さを見るときは「何時間寝たか」と「休まった感じがするか」を分けて記録すると、当たりがつけやすくなります。</p>
+                <h2>2つ目：前日の過ごし方が、翌朝に出る</h2>
+                <p>朝の状態は、前日の続きでもあります。たとえば、こんな日は翌朝に残りやすいものです。</p>
+                <ul>
+                  <li>座りっぱなしで、ほとんど歩かなかった</li>
+                  <li>逆に、久しぶりに運動して量が多すぎた</li>
+                  <li>夜遅くに食べた、飲酒した、カフェインを遅い時間に摂った</li>
+                  <li>寝る直前まで画面を見て、頭が休まらなかった</li>
+                </ul>
+                <p>どれが効いているかは、人によって違います。だからこそ、一般論で全部を変えるより、自分の記録で確かめる方が早いです。</p>
+                <h2>3つ目：身体の硬さと、動き出しの重さ</h2>
+                <p>睡眠が足りていても、肩や背中、股関節まわりが硬いと、起きてからの動き出しが重く感じます。寝ている間は同じ姿勢が続くので、朝は関節の動きが小さくなっている時間帯でもあります。</p>
+                <p>ここは、ほぐすだけでも、鍛えるだけでもなく、まず「どこが硬く、どこが働いていないか」を測るところから始めると整理できます。硬さが原因なのか、動く力の落ち方が原因なのかで、やることが変わるからです。<a href="/blog/stretch-vs-personal-training/">ストレッチ専門店とパーソナルトレーニングの違い</a>を整理した記事も参考にしてください。</p>
+                <h2>1週間だけ、4つ記録してみる</h2>
+                <p>原因の当たりをつけるには、1週間、次の4つだけ記録してみてください。</p>
+                <ul>
+                  <li>寝た時刻と起きた時刻</li>
+                  <li>朝の重さ（0〜10で、10が一番重い）</li>
+                  <li>前日に歩いた時間、または運動の有無</li>
+                  <li>飲酒・夜食・遅い時間のカフェインの有無</li>
+                </ul>
+                <p>1週間分が並ぶと、重い朝の前日に何があったかが見えてきます。寝る時刻が遅い日の翌朝だけ重いのか、歩かなかった日の翌朝が重いのか。変えるのは、そのうち1つで十分です。全部を一度に変えると、何が効いたのか分からなくなります。</p>
+                <p>見直しの順番としては、起きる時刻を大きくずらさないこと、日中は積極的に身体を動かすこと、寝る前はリラックスできる時間を作ること、カフェイン・お酒・たばこは控えめにすること。このあたりが、睡眠ガイドの原則にも沿っています。</p>
+                <h2>それでも続く場合は、医療機関へ</h2>
+                <p>睡眠時間を確保しても、日中の生活に支障が出るほどの眠気や、休養感のなさが続く場合は、治療が必要な病気が隠れていることもあります。その場合は、自己流で抱え込まず、医療機関に相談してください。私の店は治療をする場所ではありません。</p>
+                <p>痛みが強い、しびれがある、という場合も同じです。まず医療機関で確認して、動いてよい状態になってから来てもらう方が安全です。</p>
+                <h2>Saturday's body LAB. aoyama で最初にやること</h2>
+                <p>私の店は、南青山で土曜日だけ開いているコンディショニングの店です。朝の重さが気になる人が来たときも、いきなり強く伸ばしたり、負荷をかけたりはしません。店の詳細は<a href="/lab/">Saturday's body LAB. aoyama</a>、担当する<a href="/#profile">塚越貴男のプロフィール</a>をご覧ください。</p>
+                <p>最初に姿勢や関節の動きを測り、今どこが硬く、どこが働いていないかを確認します。次にパートナーストレッチで動ける範囲を広げ、その範囲で実際に動いてもらいます。最後に、測った数字と平日にやる5分のセルフケアを記録して渡します。次に来たときに、前回と比べてどう変わったかを数字で確かめられます。</p>
+                <p>初回は CHECK（75分）です。測定と記録に40分、施術に35分を使います。2026年12月から2027年3月までは、各月先着10名まで6,600円（税込、通常9,900円）で受け付けています。予約時にカードで全額前払い、当日の支払いはありません。</p>
+                <p>運動を再開したいけれど始め方が分からない方は、先に書いた<a href="/blog/restart-exercise/">「最初の2週間の進め方」の記事</a>も参考にしてください。朝の重さと体力の落ち方は、たいてい一緒に進みます。</p>
+                <h2>まとめ</h2>
+                <p>朝の重さは、睡眠時間だけでは説明がつかないことがあります。睡眠時間と休養感、前日の過ごし方、身体の硬さ。この3つに分けて、1週間だけ記録してみてください。変えるのは1つで十分です。</p>
+                <p>自分の身体が今どういう状態か分からない、記録しても当たりがつかない、という方は、CHECKで現在地を測るところからどうぞ。土曜日だけの営業なので枠は多くありません。迷っている段階なら、LINEで質問だけでも大丈夫です。</p>
+                <p>土曜日に南青山まで来られない方へ、ご自宅や指定場所で受けられる<a href="/services/">出張コンディショニング・カスタムプラン</a>もご用意しています。</p>
+                <section class="cta" aria-label="予約と相談">
+                  <h2>CHECKのご予約・ご相談</h2>
+                  <p class="cta-price">限定価格 6,600円（税込）<small>通常 9,900円（税込）／2026年12月〜2027年3月・各月先着10名</small></p>
+                  <p>予約時にカードで全額前払い、当日の支払いはありません。迷っている段階の質問はLINEでも受け付けています。</p>
+                  <div class="cta-buttons">
+                    <a class="btn-primary" href="https://book.squareup.com/appointments/4uj3g3wr2exygm/location/LV169T1K9EXY6/services/VQUZUMY7HQJ7M6M4NSEYCFJW">CHECKを予約する</a>
+                    <a class="btn-line" href="https://lin.ee/VXfXh3o">LINEで相談する</a>
+                  </div>
+                </section>'''
+          new = s.replace(old_title, new_title).replace(old_desc, new_desc)
+          new = new.replace('https://www.t-conditioning-d.com/blog/restart-exercise/', 'https://www.t-conditioning-d.com/blog/morning-heaviness/')
+          new = new.replace('https://www.t-conditioning-d.com/assets/IMG_1356.webp', 'https://www.t-conditioning-d.com/assets/bed.webp')
+          new, n = re.subn(r'(<article>).*?(</article>)', lambda m: m.group(1) + '\n' + body + '\n    ' + m.group(2), new, count=1, flags=re.S)
+          assert n == 1, 'article body'
+          for text in [new_title, 'BlogPosting', 'jobTitle', '/assets/bed.webp', 'href="/blog/restart-exercise/"', 'href="/blog/stretch-vs-personal-training/"', 'href="/lab/"', 'href="/#profile"', 'href="/services/"', 'book.squareup.com', 'lin.ee']:
+              assert text in new, text
+          new_path = Path('public/blog/morning-heaviness/index.html')
+          assert not new_path.exists()
+          new_path.parent.mkdir(parents=True)
+          new_path.write_text(new, encoding='utf-8')
+
+          index_path = Path('public/blog/index.html')
+          t = index_path.read_text(encoding='utf-8')
+          assert 'morning-heaviness' not in t
+          assert t.count('article-thumb') >= 3, t.count('article-thumb')
+          card = ('<li class="article-card">\n        <a href="/blog/morning-heaviness/">\n'
+                  '          <img class="article-thumb" src="/assets/bed.webp" alt="施術ベッドのある室内スペース" loading="lazy">\n'
+                  '          <time datetime="2026-12-14">2026.12.14</time>\n'
+                  '          <h2>' + new_title + '</h2>\n'
+                  '          <p>' + new_desc + '</p>\n'
+                  '          <span class="read-more">記事を読む</span>\n        </a>\n      </li>\n      ')
+          t = swap(t, '<li class="article-card">', card + '<li class="article-card">')
+          assert t.count('<li class="article-card">') == 3
+          assert t.count('class="article-thumb"') == 3, t.count('class="article-thumb"')
+          index_path.write_text(t, encoding='utf-8')
+
+          sm_path = Path('public/sitemap.xml')
+          sm = sm_path.read_text(encoding='utf-8')
+          assert 'morning-heaviness' not in sm
+          sm = swap(sm, '</urlset>', '  <url>\n    <loc>https://www.t-conditioning-d.com/blog/morning-heaviness/</loc>\n    <lastmod>2026-12-14</lastmod>\n  </url>\n</urlset>')
+          sm_path.write_text(sm, encoding='utf-8')
+          print('morning heaviness published')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/blog/morning-heaviness/index.html public/blog/restart-exercise/index.html public/blog/index.html public/sitemap.xml
+          git rm .github/workflows/blog3-once.yml
+          git commit -m "ブログ第3本を公開し、著者情報と一覧サムネイルを整える"
+          git push
