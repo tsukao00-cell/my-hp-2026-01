@@ -194,7 +194,7 @@
   .hero-cell{ overflow:hidden; background:var(--bg-soft); }
   .hero-cell img{ display:block; width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(1.04); }
   .hero-cell-main{ grid-row:1 / 3; }
-  .hero-cell-main img{ object-position:58% 6%; }
+  .hero-cell-main img{ object-position:58% 12%; }
   .hero-cell-inbody img{ object-position:50% 18%; }
   .hero-cell-bed img{ object-position:50% 50%; }
     .hero-photo figcaption{ grid-column:1 / -1;
@@ -243,7 +243,7 @@
   .flow-step .step-name{ font-weight:900; font-size:22px; letter-spacing:.08em; color:var(--ink); margin:0 0 8px; }
   .flow-step p{ font-size:14px; color:var(--ink-soft); margin:0; line-height:1.85; }
   .flow-photo{ margin-top:18px; border:2px solid var(--ink); overflow:hidden; }
-  .flow-photo img{ display:block; width:100%; height:220px; object-fit:cover; object-position:50% 38%; filter:grayscale(1) contrast(1.04); }
+  .flow-photo img{ display:block; width:100%; max-width:100%; height:220px; object-fit:cover; object-position:50% 38%; filter:grayscale(1) contrast(1.04); }
   @media (max-width:640px){
     .flow{ grid-template-columns:1fr; }
     .flow-step:nth-child(odd){ border-right:none; }
@@ -483,9 +483,9 @@
         </div>
       </div>
       <figure class="hero-photo">
-          <div class="hero-cell hero-cell-main"><img src="/profile.JPG" alt="塚越貴男の横顔（白黒ポートレート）" loading="eager" fetchpriority="high" /></div>
-          <div class="hero-cell hero-cell-inbody"><img src="/assets/IMG_1349.jpg" alt="InBody（体組成計）の測定台" loading="lazy" /></div>
-          <div class="hero-cell hero-cell-bed"><img src="/assets/bed.jpg" alt="施術ベッドのある室内スペース" loading="lazy" /></div>
+          <div class="hero-cell hero-cell-main"><img src="/assets/profile.webp" alt="塚越貴男の横顔（白黒ポートレート）" loading="eager" fetchpriority="high" /></div>
+          <div class="hero-cell hero-cell-inbody"><img src="/assets/IMG_1349.webp" alt="InBody（体組成計）の測定台" loading="lazy" /></div>
+          <div class="hero-cell hero-cell-bed"><img src="/assets/bed.webp" alt="施術ベッドのある室内スペース" loading="lazy" /></div>
           <figcaption>塚越貴男 — パーソナルトレーナー／コンディショニング専門家</figcaption>
         </figure>
     </div>
@@ -520,7 +520,7 @@
           <p class="step-no">Step 3</p>
           <p class="step-name">動かす</p>
           <p>整った身体で正しい動きを練習し、日常や競技で使える動作に変えます。</p>
-          <figure class="flow-photo"><img src="/assets/IMG_1356.jpg" alt="トレーニングスペース（TRXとフォームローラーのある室内）" loading="lazy" /></figure>
+          <figure class="flow-photo"><img src="/assets/IMG_1356.webp" alt="トレーニングスペース（TRXとフォームローラーのある室内）" loading="lazy" /></figure>
         </div>
         <div class="flow-step">
           <p class="step-no">Step 4</p>
@@ -566,7 +566,7 @@
 
       <div class="profile-grid">
         <figure class="profile-photo">
-          <img src="/profile.JPG" alt="塚越貴男のポートレート（白黒・横顔）" loading="lazy" />
+          <img src="/assets/profile.webp" alt="塚越貴男のポートレート（白黒・横顔）" loading="lazy" />
           <figcaption>塚越貴男（つかこし たかお）／ Takao Tsukakoshi</figcaption>
         </figure>
 
