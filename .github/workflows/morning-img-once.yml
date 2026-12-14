@@ -1,0 +1,44 @@
+name: morning-img-once
+"on":
+  push:
+    branches: [main]
+    paths: [".github/workflows/morning-img-once.yml"]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          assert Path('public/assets/morning-bedside.webp').exists()
+          restart = Path('public/blog/restart-exercise/index.html').read_text(encoding='utf-8')
+          assert '"jobTitle": "コンディショニングデザイナー"' in restart
+          p = Path('public/blog/morning-heaviness/index.html')
+          s = p.read_text(encoding='utf-8')
+          n = s.count('/assets/IMG_1349.webp')
+          assert n >= 2, n
+          s = s.replace('/assets/IMG_1349.webp', '/assets/morning-bedside.webp')
+          s = s.replace('alt="InBody（体組成計）の測定台"', 'alt="朝、ベッドの端に座る人"')
+          assert '/assets/IMG_1349.webp' not in s and '/assets/bed.webp' not in s
+          assert 'https://www.t-conditioning-d.com/assets/morning-bedside.webp' in s
+          p.write_text(s, encoding='utf-8')
+          print('article images unified:', n)
+          ip = Path('public/blog/index.html')
+          t = ip.read_text(encoding='utf-8')
+          t, n = re.subn(r'(<a href="/blog/morning-heaviness/">\s*<img class="article-thumb" src=")/assets/IMG_1349\.webp(" alt=")InBody（体組成計）の測定台(")', r'\g<1>/assets/morning-bedside.webp\g<2>朝、ベッドの端に座る人\g<3>', t, count=1)
+          assert n == 1, 'list thumbnail'
+          assert t.count('src="/assets/bed.webp"') == 1
+          ip.write_text(t, encoding='utf-8')
+          print('list thumbnail unified')
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/blog/morning-heaviness/index.html public/blog/index.html
+          git rm .github/workflows/morning-img-once.yml
+          git commit -m "朝の重さ記事の画像をmorning-bedsideに統一"
+          git push
