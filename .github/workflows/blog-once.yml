@@ -1,0 +1,86 @@
+name: blog-once
+"on":
+  push:
+    branches: [main]
+    paths: [".github/workflows/blog-once.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Improve blog
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+
+          def swap(s, old, new):
+              assert s.count(old) == 1, old[:80]
+              return s.replace(old, new)
+
+          FONT_OLD = 'https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap'
+          FONT_NEW = 'https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap'
+
+          article_path = Path('public/blog/stretch-vs-personal-training/index.html')
+          s = article_path.read_text(encoding='utf-8')
+          assert 'BlogPosting' not in s
+          s = swap(s, FONT_OLD, FONT_NEW)
+          css = ('  h1, article h2{ font-family:"Noto Serif JP","Yu Mincho",serif; font-weight:600; }\n'
+                 '  .article-figure{ margin:28px 0; }\n'
+                 '  .article-figure img{ display:block; width:100%; max-width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; filter:grayscale(1) contrast(1.04); border:2px solid var(--ink); box-sizing:border-box; }\n'
+                 '  article p a{ color:var(--red); text-decoration:underline; text-underline-offset:3px; font-weight:700; }\n'
+                 '</style>')
+          s = swap(s, '</style>', css)
+          m = re.search(r'<meta name="description" content="([^"]+)">', s)
+          assert m, 'meta description'
+          url = 'https://www.t-conditioning-d.com/blog/stretch-vs-personal-training/'
+          ld = {
+              '@context': 'https://schema.org',
+              '@type': 'BlogPosting',
+              'headline': 'ストレッチ専門店とパーソナルトレーニングの違いは？どちらが合うか、選び方を整理します',
+              'description': m.group(1),
+              'datePublished': '2026-12-14',
+              'dateModified': '2026-12-14',
+              'inLanguage': 'ja',
+              'author': {'@type': 'Person', 'name': '塚越貴男', 'url': 'https://www.t-conditioning-d.com/#profile'},
+              'publisher': {'@type': 'Organization', 'name': 'コンディショニングデザイン'},
+              'mainEntityOfPage': {'@type': 'WebPage', '@id': url},
+              'image': 'https://www.t-conditioning-d.com/assets/bed.webp',
+          }
+          script = '<script type="application/ld+json">\n' + json.dumps(ld, ensure_ascii=False, indent=2) + '\n</script>\n</head>'
+          s = swap(s, '</head>', script)
+          s = swap(s, '<h2>ストレッチ専門店でやること</h2>', '<h2>ストレッチ専門店でやること</h2>\n      <figure class="article-figure"><img src="/assets/bed.webp" alt="施術ベッドのあるストレッチスペース" loading="lazy"></figure>')
+          s = swap(s, '<h2>パーソナルトレーニングでやること</h2>', '<h2>パーソナルトレーニングでやること</h2>\n      <figure class="article-figure"><img src="/assets/IMG_1356.webp" alt="トレーニングスペース（TRXとフォームローラーのある室内）" loading="lazy"></figure>')
+          s, n = re.subn(r'(私の店は、南青山で土曜日だけ開いている小さな店ですが、やっていることはその中間のような場所です。</p>)', lambda m: m.group(1) + '\n      <p>担当する<a href="/#profile">塚越貴男のプロフィール</a>も、あわせてご覧ください。</p>', s, count=1)
+          assert n == 1, 'profile link'
+          s = swap(s, '<div class="cta">', '<p>土曜日に南青山まで来られない方へ、ご自宅や指定場所で受けられる<a href="/services/">出張コンディショニング・カスタムプラン</a>もご用意しています。</p>\n      <div class="cta">')
+          s = swap(s, '</article>', '<p>企業・店舗向けの<a href="/lecturer/">講師・技術開発</a>のご相談も受け付けています。</p>\n    </article>')
+          for text in ['BlogPosting', '/assets/bed.webp', '/assets/IMG_1356.webp', 'href="/#profile"', 'href="/services/"', 'href="/lecturer/"', 'Noto Serif JP']:
+              assert text in s, text
+          article_path.write_text(s, encoding='utf-8')
+
+          index_path = Path('public/blog/index.html')
+          t = index_path.read_text(encoding='utf-8')
+          t = swap(t, FONT_OLD, FONT_NEW)
+          css2 = ('  h1, .article-card h2{ font-family:"Noto Serif JP","Yu Mincho",serif; font-weight:600; }\n'
+                  '  .article-thumb{ display:block; width:100%; max-width:100%; height:260px; object-fit:cover; filter:grayscale(1) contrast(1.04); margin-bottom:20px; border:2px solid var(--ink); box-sizing:border-box; }\n'
+                  '  @media(max-width:640px){ .article-thumb{ height:200px; } }\n'
+                  '</style>')
+          t = swap(t, '</style>', css2)
+          t, n = re.subn(r'(<a class="article-card" href="/blog/stretch-vs-personal-training/">)', lambda m: m.group(1) + '\n        <img class="article-thumb" src="/assets/bed.webp" alt="施術ベッドのある室内スペース" loading="lazy">', t, count=1)
+          assert n == 1, 'thumbnail'
+          assert 'article-thumb' in t and 'Noto Serif JP' in t
+          index_path.write_text(t, encoding='utf-8')
+          print('blog updated')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/blog/stretch-vs-personal-training/index.html public/blog/index.html
+          git rm .github/workflows/blog-once.yml
+          git commit -m "ブログ記事のSEO・導線・画像・見出し書体を改善"
+          git push
